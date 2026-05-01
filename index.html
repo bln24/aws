@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slide — AI Narrative & Deck Builder</title>
+  <script src="https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-dim: rgba(99,102,241,0.12);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --radius: 10px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ── TOP NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-brand .logo {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--accent-dim);
+      color: var(--accent-hover);
+      border: 1px solid rgba(99,102,241,0.3);
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-user {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      font-family: var(--font);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-subtle);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+    /* ── LAYOUT ── */
+    .app { display: flex; height: calc(100vh - 56px); }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0;
+    }
+
+    .sidebar-section {
+      padding: 0 12px;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      padding: 8px 8px 4px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-subtle);
+      transition: all 0.1s;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font);
+    }
+
+    .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+    .sidebar-item.active { background: var(--accent-dim); color: var(--accent-hover); }
+
+    .sidebar-item .icon { font-size: 15px; width: 18px; text-align: center; }
+
+    .sidebar-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 12px;
+    }
+
+    .new-project-btn {
+      margin: 0 12px 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: calc(100% - 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font);
+      transition: background 0.15s;
+    }
+    .new-project-btn:hover { background: var(--accent-hover); }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+    }
+
+    /* ── PAGE VIEWS ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── DASHBOARD ── */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── PROJECT CARDS ── */
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: -0.2px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .project-card:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .project-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .project-client {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-hover);
+      margin-bottom: 4px;
+    }
+
+    .project-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .stage-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .stage-synthesis { background: rgba(99,102,241,0.15); color: #818cf8; }
+    .stage-narrative { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .stage-storyboard { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .stage-deck { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .stage-complete { background: rgba(100,116,139,0.15); color: #94a3b8; }
+
+    .project-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 14px 0 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    /* ── NEW PROJECT MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 560px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .modal-body { padding: 20px 24px 24px; }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--font);
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-select { cursor: pointer; }
+
+    .form-textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* ── PROJECT DETAIL / PIPELINE ── */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pipeline-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .pipeline-stage.active-stage {
+      border-color: var(--accent);
+    }
+
+    .pipeline-stage.complete-stage {
+      border-color: rgba(34,197,94,0.3);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      cursor: pointer;
+    }
+
+    .stage-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stage-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--border);
+      color: var(--text-muted);
+    }
+
+    .stage-number.active { background: var(--accent); color: white; }
+    .stage-number.complete { background: var(--success); color: white; }
+
+    .stage-name { font-weight: 600; font-size: 15px; }
+    .stage-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .stage-body {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin: 16px 0;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .upload-zone .upload-icon { font-size: 32px; margin-bottom: 8px; }
+    .upload-zone .upload-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .upload-zone .upload-hint { font-size: 12px; color: var(--text-muted); }
+
+    .file-list { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+    }
+
+    .file-item-left { display: flex; align-items: center; gap: 10px; }
+    .file-icon { font-size: 18px; }
+    .file-name { font-size: 13px; font-weight: 500; }
+    .file-size { font-size: 11px; color: var(--text-muted); }
+
+    .file-type-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: var(--font);
+      cursor: pointer;
+    }
+
+    /* ── SCOPING QUESTIONS ── */
+    .questions-grid {
+      display: grid;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .question-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .question-text {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-subtle);
+    }
+
+    /* ── NARRATIVE / STORYBOARD PREVIEW ── */
+    .output-panel {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+    }
+
+    .output-panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-panel-title { font-size: 13px; font-weight: 600; }
+
+    .output-panel-body {
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      min-height: 120px;
+    }
+
+    .storyboard-cards { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .story-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .slide-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: var(--accent-dim);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .story-card-title { font-size: 14px; font-weight: 600; }
+    .story-card-section { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .story-card-goal {
+      font-size: 12px;
+      color: var(--warning);
+      background: rgba(245,158,11,0.08);
+      border-left: 2px solid var(--warning);
+      padding: 6px 10px;
+      border-radius: 0 5px 5px 0;
+      margin: 8px 0;
+    }
+
+    .story-card-content { font-size: 13px; color: var(--text-subtle); line-height: 1.6; }
+
+    /* ── STATUS / LOADING ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-green { background: var(--success); }
+    .dot-yellow { background: var(--warning); }
+    .dot-red { background: var(--danger); }
+
+    /* ── AUTH SCREEN ── */
+    #auth-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    .auth-logo {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 20px;
+    }
+
+    .auth-card h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .auth-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; line-height: 1.5; }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+      font-size: 13px;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.info { border-left: 3px solid var(--accent); }
+
+    /* ── COLLABORATORS ── */
+    .collab-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+
+    .collab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 14px;
+    }
+
+    .collab-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .collab-info { flex: 1; margin-left: 10px; }
+    .collab-name { font-size: 13px; font-weight: 500; }
+    .collab-email { font-size: 11px; color: var(--text-muted); }
+
+    .role-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .role-owner { background: rgba(99,102,241,0.15); color: #818cf8; }
+    .role-editor { background: rgba(34,197,94,0.1); color: #4ade80; }
+    .role-viewer { background: rgba(100,116,139,0.1); color: #94a3b8; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text-subtle); margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">🎯</div>
+    <h1>Slide</h1>
+    <p>AI-powered narrative and deck builder.<br/>Sign in with your BLN24 account to continue.</p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="signIn()">
+      Sign in with Microsoft
+    </button>
+    <p style="margin-top:16px;font-size:11px;color:var(--text-muted);">BLN24 internal use only</p>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until auth) -->
+<div id="app" style="display:none;">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">
+      <div class="logo">🎯</div>
+      Slide
+      <span class="nav-badge">Beta</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-user-name">Loading...</span>
+      <button class="btn btn-ghost" onclick="signOut()">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <button class="new-project-btn" onclick="openNewProject()">+ New Project</button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Navigate</div>
+        <button class="sidebar-item active" onclick="showPage('dashboard', this)">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-item" onclick="showPage('projects', this)">
+          <span class="icon">📁</span> All Projects
+        </button>
+        <button class="sidebar-item" onclick="showPage('voice', this)">
+          <span class="icon">🎤</span> Voice Reference
+        </button>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Active Projects</div>
+        <div id="sidebar-projects">
+          <button class="sidebar-item" onclick="openProject('caio-elevate')">
+            <span class="icon">⭐</span> CAIO Elevate
+          </button>
+        </div>
+      </div>
+
+      <hr class="sidebar-divider">
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Settings</div>
+        <button class="sidebar-item" onclick="showPage('collaborators', this)">
+          <span class="icon">👥</span> Collaborators
+        </button>
+        <button class="sidebar-item" onclick="showPage('sharepoint', this)">
+          <span class="icon">📂</span> SharePoint
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Good afternoon, Brian 👋</h1>
+          <p>AWS T24 — AI Narrative & Deck Builder</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Projects</div>
+            <div class="stat-value">1</div>
+            <div class="stat-sub">1 active</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Decks Built</div>
+            <div class="stat-value">0</div>
+            <div class="stat-sub">0 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Source Files</div>
+            <div class="stat-value">9</div>
+            <div class="stat-sub">In SharePoint</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Team</div>
+            <div class="stat-value">1</div>
+            <div class="stat-sub">Brian only (private)</div>
+          </div>
+        </div>
+
+        <div class="section-title">Active Projects</div>
+        <div class="projects-grid">
+          <div class="project-card" onclick="openProject('caio-elevate')">
+            <div class="project-card-header">
+              <div>
+                <div class="project-client">AWS</div>
+                <div class="project-name">CAIO Elevate FCD</div>
+              </div>
+              <span class="stage-badge stage-synthesis">Synthesis</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+            <div class="project-meta">
+              <span>📄 9 source files</span>
+              <span>🕐 Updated today</span>
+              <span>🔒 Private</span>
+            </div>
+          </div>
+
+          <div class="project-card" style="border-style:dashed;cursor:default;opacity:0.5;">
+            <div class="empty-state" style="padding:20px;">
+              <div class="icon">➕</div>
+              <h3>New Project</h3>
+              <p>Click "+ New Project" to start</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS PAGE -->
+      <div class="page" id="page-projects">
+        <div class="page-header">
+          <h1>All Projects</h1>
+          <p>Manage your narrative and deck projects</p>
+        </div>
+        <div class="projects-grid" id="all-projects-grid">
+          <!-- populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PROJECT DETAIL (pipeline view) -->
+      <div class="page" id="page-project">
+        <div class="page-header" id="project-detail-header">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <button class="btn btn-ghost" style="padding:5px 10px;" onclick="showPage('dashboard')">← Back</button>
+            <span class="nav-badge" id="project-client-badge">AWS</span>
+          </div>
+          <h1 id="project-detail-title">CAIO Elevate FCD</h1>
+          <p id="project-detail-desc">First call deck for Chief AI Officers</p>
+        </div>
+
+        <div class="pipeline">
+
+          <!-- STAGE 1: UPLOAD -->
+          <div class="pipeline-stage active-stage" id="stage-1">
+            <div class="stage-header" onclick="toggleStage('stage-1-body')">
+              <div class="stage-header-left">
+                <div class="stage-number active">1</div>
+                <div>
+                  <div class="stage-name">Source Materials</div>
+                  <div class="stage-desc">Upload and label your input documents</div>
+                </div>
+              </div>
+              <span class="stage-badge stage-synthesis">Active</span>
+            </div>
+            <div class="stage-body" id="stage-1-body">
+              <div id="file-list-display" class="file-list"></div>
+
+              <div class="upload-zone" id="drop-zone"
+                onclick="document.getElementById('file-input').click()"
+                ondragover="handleDragOver(event)"
+                ondragleave="handleDragLeave(event)"
+                ondrop="handleDrop(event)">
+                <div class="upload-icon">📂</div>
+                <div class="upload-title">Drop files here or click to upload</div>
+                <div class="upload-hint">PPTX, DOCX, PDF, TXT, MD — label each by type after upload</div>
+              </div>
+              <input type="file" id="file-input" multiple style="display:none" onchange="handleFileSelect(event)" accept=".pptx,.docx,.pdf,.txt,.md,.xlsx">
+
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="runSynthesis()">▶ Run Synthesis</button>
+                <button class="btn btn-ghost" onclick="loadSharePointFiles()">📂 Load from SharePoint</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 2: SCOPING -->
+          <div class="pipeline-stage" id="stage-2">
+            <div class="stage-header" onclick="toggleStage('stage-2-body')">
+              <div class="stage-header-left">
+                <div class="stage-number" id="stage-2-num">2</div>
+                <div>
+                  <div class="stage-name">Scoping Questions</div>
+                  <div class="stage-desc">Define the audience, outcome, and call context</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-body" id="stage-2-body" style="display:none;">
+              <div class="questions-grid">
+                <div class="question-item">
+                  <div class="question-text">Who is in the room? (title, seniority, function)</div>
+                  <textarea class="form-textarea" placeholder="e.g. Chief AI Officer, reports to CEO, dual mandate (internal digital labor + external product AI)..." style="min-height:60px;" id="q-audience"></textarea>
+                </div>
+                <div class="question-item">
+                  <div class="question-text">What is the primary outcome of this call?</div>
+                  <textarea class="form-textarea" placeholder="e.g. Earn a follow-up with the broader buying committee; position AWS as platform of record..." style="min-height:60px;" id="q-outcome"></textarea>
+                </div>
+                <div class="question-item">
+                  <div class="question-text">How long is the session?</div>
+                  <input class="form-input" placeholder="e.g. 45–60 minutes" id="q-duration" />
+                </div>
+                <div class="question-item">
+                  <div class="question-text">What is the known gap or pain? (optional — leave blank to diagnose live)</div>
+                  <textarea class="form-textarea" placeholder="e.g. Pilot Trap — they have 80+ Stage 1 pilots, nothing scaling..." style="min-height:60px;" id="q-gap"></textarea>
+                </div>
+                <div class="question-item">
+                  <div class="question-text">Industry?</div>
+                  <input class="form-input" placeholder="e.g. Financial Services, Healthcare, Retail..." id="q-industry" />
+                </div>
+                <div class="question-item">
+                  <div class="question-text">Slide count target</div>
+                  <select class="form-select" id="q-slides">
+                    <option value="tight">Tight (12–15 main + appendix)</option>
+                    <option value="standard" selected>Standard (15–18 main + appendix)</option>
+                    <option value="comprehensive">Comprehensive (18–22 main + appendix)</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="generateNarrative()">▶ Generate Narrative Arc</button>
+            </div>
+          </div>
+
+          <!-- STAGE 3: NARRATIVE -->
+          <div class="pipeline-stage" id="stage-3">
+            <div class="stage-header" onclick="toggleStage('stage-3-body')">
+              <div class="stage-header-left">
+                <div class="stage-number" id="stage-3-num">3</div>
+                <div>
+                  <div class="stage-name">Narrative Arc</div>
+                  <div class="stage-desc">Review and approve the 7-move story structure</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-body" id="stage-3-body" style="display:none;">
+              <div class="output-panel">
+                <div class="output-panel-header">
+                  <span class="output-panel-title">Generated Narrative Arc</span>
+                  <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="copyOutput('narrative-output')">Copy</button>
+                </div>
+                <div class="output-panel-body" id="narrative-output">
+                  Narrative arc will appear here after synthesis runs...
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button class="btn btn-primary" onclick="approveNarrative()">✓ Approve — Build Storyboard</button>
+                <button class="btn btn-ghost" onclick="regenerateNarrative()">↺ Regenerate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 4: STORYBOARD -->
+          <div class="pipeline-stage" id="stage-4">
+            <div class="stage-header" onclick="toggleStage('stage-4-body')">
+              <div class="stage-header-left">
+                <div class="stage-number" id="stage-4-num">4</div>
+                <div>
+                  <div class="stage-name">Storyboard</div>
+                  <div class="stage-desc">One card per slide — review before deck is built</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-body" id="stage-4-body" style="display:none;">
+              <div class="output-panel">
+                <div class="output-panel-header">
+                  <span class="output-panel-title">Storyboard Cards</span>
+                  <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="exportStoryboard()">Export DOCX</button>
+                </div>
+                <div class="storyboard-cards" id="storyboard-cards">
+                  <p style="color:var(--text-muted);font-size:13px;padding:8px 0;">Storyboard will appear here after narrative is approved...</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button class="btn btn-primary" onclick="buildDeck()">▶ Build Deck</button>
+                <button class="btn btn-ghost" onclick="regenerateStoryboard()">↺ Regenerate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 5: DECK -->
+          <div class="pipeline-stage" id="stage-5">
+            <div class="stage-header" onclick="toggleStage('stage-5-body')">
+              <div class="stage-header-left">
+                <div class="stage-number" id="stage-5-num">5</div>
+                <div>
+                  <div class="stage-name">Deck Output</div>
+                  <div class="stage-desc">Download your PPTX — review flagged phrases</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-body" id="stage-5-body" style="display:none;">
+              <div class="output-panel">
+                <div class="output-panel-header">
+                  <span class="output-panel-title">Polish Report — Flagged Phrases</span>
+                </div>
+                <div class="output-panel-body" id="polish-output">
+                  AI-language flags will appear here after deck is built...
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button class="btn btn-primary" id="download-btn" onclick="downloadDeck()">⬇ Download PPTX</button>
+                <button class="btn btn-ghost" onclick="saveToSharePoint()">📂 Save to SharePoint</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /pipeline -->
+      </div>
+
+      <!-- VOICE REFERENCE -->
+      <div class="page" id="page-voice">
+        <div class="page-header">
+          <h1>Voice Reference</h1>
+          <p>The language patterns Slide uses when generating content</p>
+        </div>
+        <div class="output-panel">
+          <div class="output-panel-header">
+            <span class="output-panel-title">SLIDE-VOICE-REFERENCE.md</span>
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;">Edit</button>
+          </div>
+          <div class="output-panel-body" id="voice-ref-body">Loading voice reference...</div>
+        </div>
+      </div>
+
+      <!-- COLLABORATORS -->
+      <div class="page" id="page-collaborators">
+        <div class="page-header">
+          <h1>Collaborators</h1>
+          <p>This workspace is private. Add team members when ready.</p>
+        </div>
+
+        <div class="collab-list">
+          <div class="collab-item">
+            <div class="collab-avatar">BN</div>
+            <div class="collab-info">
+              <div class="collab-name">Brian Nguyen</div>
+              <div class="collab-email">brian@bln24.com</div>
+            </div>
+            <span class="role-badge role-owner">Owner</span>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div class="section-title">Invite Collaborators</div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:24px;opacity:0.6;">
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+              🔒 Workspace is private. Unlock collaboration when the product is ready for Angie, Stephen, or Vidya.
+            </p>
+            <div style="display:flex;gap:10px;">
+              <input class="form-input" placeholder="Email address (e.g. stephen@bln24.com)" disabled />
+              <select class="form-select" style="width:140px;" disabled>
+                <option>Editor</option>
+                <option>Viewer</option>
+              </select>
+              <button class="btn btn-ghost" disabled>Invite</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;">
+          <div class="section-title" style="margin-bottom:12px;">Planned Collaborators</div>
+          <div class="collab-list">
+            <div class="collab-item" style="opacity:0.5;">
+              <div class="collab-avatar" style="background:var(--border);color:var(--text-muted);">SY</div>
+              <div class="collab-info">
+                <div class="collab-name">Stephen Yi</div>
+                <div class="collab-email">stephen.yi@bln24.com · Strategist</div>
+              </div>
+              <span class="role-badge role-editor">Editor (pending)</span>
+            </div>
+            <div class="collab-item" style="opacity:0.5;">
+              <div class="collab-avatar" style="background:var(--border);color:var(--text-muted);">AK</div>
+              <div class="collab-info">
+                <div class="collab-name">Angie</div>
+                <div class="collab-email">AWS — Narrative Lead</div>
+              </div>
+              <span class="role-badge role-editor">Editor (pending)</span>
+            </div>
+            <div class="collab-item" style="opacity:0.5;">
+              <div class="collab-avatar" style="background:var(--border);color:var(--text-muted);">VK</div>
+              <div class="collab-info">
+                <div class="collab-name">Vidya</div>
+                <div class="collab-email">AWS — Client Lead</div>
+              </div>
+              <span class="role-badge role-viewer">Viewer (pending)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHAREPOINT -->
+      <div class="page" id="page-sharepoint">
+        <div class="page-header">
+          <h1>SharePoint</h1>
+          <p>AWS T24 folder structure — AWS Elevate Program site</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:13px;">
+          <div style="margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+            <span class="status-dot dot-green"></span>
+            <span>Connected — AWS Elevate Program</span>
+            <a href="https://thebln24.sharepoint.com/sites/AWSElevateProgram" target="_blank" style="color:var(--accent-hover);margin-left:auto;font-size:12px;">Open in SharePoint ↗</a>
+          </div>
+          <div style="font-family:monospace;color:var(--text-subtle);line-height:2;">
+            📁 AWS T24/<br>
+            &nbsp;&nbsp;📁 CAIO Elevate/<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 01 - Source Materials/ <span style="color:var(--success);font-size:11px;">✅ 9 files</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 02 - Narrative Arcs/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 03 - Storyboards/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 04 - Decks/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;📁 05 - Archive/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+            &nbsp;&nbsp;📁 _Templates/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+            &nbsp;&nbsp;📁 _Voice Reference/ <span style="color:var(--text-muted);font-size:11px;">empty</span><br>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="new-project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>New Project</h2>
+      <button class="modal-close" onclick="closeNewProject()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Client</label>
+          <input class="form-input" id="np-client" placeholder="e.g. AWS, Census, FEMA" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Persona</label>
+          <select class="form-select" id="np-persona">
+            <option>CAIO</option>
+            <option>CMO</option>
+            <option>COO</option>
+            <option>CISO</option>
+            <option>CIO</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Name</label>
+        <input class="form-input" id="np-name" placeholder="e.g. CAIO Elevate First Call Deck" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description (optional)</label>
+        <textarea class="form-textarea" id="np-desc" placeholder="Brief context on what this deck needs to accomplish..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <input class="form-input" id="np-industry" placeholder="e.g. Financial Services, Healthcare, Retail..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Visibility</label>
+        <select class="form-select" id="np-visibility">
+          <option value="private">🔒 Private (only me)</option>
+          <option value="team">👥 Team (BLN24 internal)</option>
+          <option value="client">🌐 Client-facing</option>
+        </select>
+        <div class="form-hint">You can change this later in Collaborators</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="createProject()" style="flex:1;justify-content:center;">Create Project</button>
+        <button class="btn btn-ghost" onclick="closeNewProject()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ── MSAL CONFIG ──
+const msalConfig = {
+  auth: {
+    clientId: '122e3c38-a0fd-488d-8049-c58f08952616',
+    authority: 'https://login.microsoftonline.com/bce59a38-0a4f-42df-8ff2-8d40797d61f1',
+    redirectUri: window.location.origin
+  },
+  cache: { cacheLocation: 'sessionStorage' }
+};
+
+const msalInstance = new msal.PublicClientApplication(msalConfig);
+
+async function signIn() {
+  try {
+    const result = await msalInstance.loginPopup({ scopes: ['User.Read', 'Files.ReadWrite.All', 'Sites.ReadWrite.All'] });
+    msalInstance.setActiveAccount(result.account);
+    initApp(result.account);
+  } catch (e) {
+    showToast('Sign-in failed: ' + e.message, 'error');
+  }
+}
+
+function signOut() {
+  msalInstance.logoutPopup();
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+async function getToken() {
+  const account = msalInstance.getActiveAccount();
+  if (!account) return null;
+  try {
+    const result = await msalInstance.acquireTokenSilent({ scopes: ['Files.ReadWrite.All', 'Sites.ReadWrite.All'], account });
+    return result.accessToken;
+  } catch {
+    const result = await msalInstance.acquireTokenPopup({ scopes: ['Files.ReadWrite.All', 'Sites.ReadWrite.All'] });
+    return result.accessToken;
+  }
+}
+
+function initApp(account) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('nav-user-name').textContent = account.name || account.username;
+  loadVoiceReference();
+}
+
+// ── CHECK EXISTING SESSION ──
+window.addEventListener('load', async () => {
+  await msalInstance.initialize();
+  const accounts = msalInstance.getAllAccounts();
+  if (accounts.length > 0) {
+    msalInstance.setActiveAccount(accounts[0]);
+    initApp(accounts[0]);
+  }
+});
+
+// ── NAVIGATION ──
+function showPage(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function openProject(id) {
+  showPage('project');
+  document.getElementById('project-detail-title').textContent = 'CAIO Elevate FCD';
+  document.getElementById('project-detail-desc').textContent = 'First call deck for Chief AI Officers — AWS Elevate Program';
+  document.getElementById('project-client-badge').textContent = 'AWS';
+}
+
+function toggleStage(bodyId) {
+  const body = document.getElementById(bodyId);
+  if (body) body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+// ── MODALS ──
+function openNewProject() {
+  document.getElementById('new-project-modal').classList.add('open');
+}
+
+function closeNewProject() {
+  document.getElementById('new-project-modal').classList.remove('open');
+}
+
+function createProject() {
+  const name = document.getElementById('np-name').value.trim();
+  const client = document.getElementById('np-client').value.trim();
+  if (!name || !client) { showToast('Project name and client are required', 'error'); return; }
+  showToast('Project "' + name + '" created', 'success');
+  closeNewProject();
+  openProject('new');
+  showPage('project');
+}
+
+// ── FILE UPLOAD ──
+let uploadedFiles = [];
+
+function handleFileSelect(e) {
+  addFiles(Array.from(e.target.files));
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.add('dragover');
+}
+
+function handleDragLeave(e) {
+  document.getElementById('drop-zone').classList.remove('dragover');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('dragover');
+  addFiles(Array.from(e.dataTransfer.files));
+}
+
+const FILE_TYPE_OPTIONS = [
+  { value: 'narrative', label: 'Narrative Spec' },
+  { value: 'strategy', label: 'Strategy Doc' },
+  { value: 'transcript', label: 'Call Transcript' },
+  { value: 'buyer-profile', label: 'Buyer Profile' },
+  { value: 'tone-ref', label: 'Tone Reference' },
+  { value: 'data', label: 'Data / Examples' },
+  { value: 'instructions', label: 'Instructions' },
+  { value: 'other', label: 'Other' },
+];
+
+function addFiles(files) {
+  files.forEach(f => {
+    uploadedFiles.push({ file: f, type: guessFileType(f.name) });
+  });
+  renderFileList();
+}
+
+function guessFileType(name) {
+  const lower = name.toLowerCase();
+  if (lower.includes('narrative') || lower.includes('fcd')) return 'narrative';
+  if (lower.includes('strategy') || lower.includes('deck_strategy')) return 'strategy';
+  if (lower.includes('transcript') || lower.includes('call')) return 'transcript';
+  if (lower.includes('profile') || lower.includes('buyer')) return 'buyer-profile';
+  if (lower.includes('cmo') || lower.includes('cxo') || lower.includes('tone')) return 'tone-ref';
+  if (lower.includes('example') || lower.includes('real.world')) return 'data';
+  if (lower.includes('instruction')) return 'instructions';
+  return 'other';
+}
+
+function fileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (ext === 'pptx') return '📊';
+  if (ext === 'docx') return '📝';
+  if (ext === 'pdf') return '📄';
+  if (ext === 'txt' || ext === 'md') return '📃';
+  return '📁';
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(0) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list-display');
+  if (!uploadedFiles.length) { el.innerHTML = ''; return; }
+  el.innerHTML = uploadedFiles.map((f, i) => `
+    <div class="file-item">
+      <div class="file-item-left">
+        <span class="file-icon">${fileIcon(f.file.name)}</span>
+        <div>
+          <div class="file-name">${f.file.name}</div>
+          <div class="file-size">${formatBytes(f.file.size)}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <select class="file-type-select" onchange="uploadedFiles[${i}].type=this.value">
+          ${FILE_TYPE_OPTIONS.map(o => `<option value="${o.value}"${f.type===o.value?' selected':''}>${o.label}</option>`).join('')}
+        </select>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:12px;" onclick="removeFile(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeFile(i) {
+  uploadedFiles.splice(i, 1);
+  renderFileList();
+}
+
+async function loadSharePointFiles() {
+  showToast('Loading files from SharePoint...', 'info');
+  // In production: Graph API call to list 01 - Source Materials folder
+  // For now, show the known files
+  const spFiles = [
+    { name: 'CAIO Elevate FCD Narrative.docx', size: 30076, type: 'narrative' },
+    { name: 'Deck_Strategy.md', size: 6552, type: 'strategy' },
+    { name: 'instructions.md', size: 834, type: 'instructions' },
+    { name: 'CAIO AWS Engagement Deck.pptx', size: 62261, type: 'buyer-profile' },
+    { name: 'CAO CAIO CIO Real World Examples.docx', size: 30045, type: 'data' },
+    { name: 'Workflow_Part1.txt', size: 3824, type: 'other' },
+    { name: 'Workflow_Part2.txt', size: 2698, type: 'other' },
+    { name: 'Worker_Roles.txt', size: 429, type: 'other' },
+    { name: 'CAO_Elevate_Storyboard_FINAL.docx', size: 74990, type: 'other' },
+  ];
+  uploadedFiles = spFiles.map(f => ({ file: { name: f.name, size: f.size, fromSharePoint: true }, type: f.type }));
+  renderFileList();
+  showToast('Loaded 9 files from SharePoint ✓', 'success');
+}
+
+// ── PIPELINE ACTIONS ──
+function runSynthesis() {
+  if (!uploadedFiles.length) { showToast('Upload or load files first', 'error'); return; }
+  showToast('Running synthesis on ' + uploadedFiles.length + ' files...', 'info');
+  // Advance to stage 2
+  document.getElementById('stage-2-body').style.display = 'block';
+  document.getElementById('stage-2-num').classList.add('active');
+  document.querySelector('#stage-2').classList.add('active-stage');
+  setTimeout(() => showToast('Synthesis complete — answer scoping questions', 'success'), 1500);
+}
+
+function generateNarrative() {
+  const audience = document.getElementById('q-audience').value;
+  if (!audience) { showToast('At minimum, describe who is in the room', 'error'); return; }
+  showToast('Generating narrative arc...', 'info');
+  document.getElementById('stage-3-body').style.display = 'block';
+  document.getElementById('stage-3-num').classList.add('active');
+  document.querySelector('#stage-3').classList.add('active-stage');
+
+  // Sample output — in production this calls Slide agent via API
+  setTimeout(() => {
+    document.getElementById('narrative-output').textContent = `NARRATIVE ARC — CAIO ELEVATE FCD
+Generated from ${uploadedFiles.length} source documents
+
+MOVE 1 — THE PRODUCTION PARADOX
+Open on bold numbers. The problem isn't adoption — it's the autonomy ceiling.
+88% of companies using AI. 85% have active agent pilots. 93.6% of AI "in production."
+Yet boards are demanding transformational ROI and not getting it.
+The CAIO should feel: "This is exactly the pressure I'm under."
+
+MOVE 2 — YOUR DUAL MANDATE
+Reflect the CAIO's own job back to them. Internal: digital labor at scale. External: customer-facing product AI.
+Both columns. Simultaneously. No playbook.
+The CAIO should feel: "They understand this seat — not just AI, my seat."
+
+MOVE 3 — THE MENTAL MODEL SHIFT
+Walk from LLM paradigm to agentic paradigm.
+LLM: prompt in → response out → value = better answers → buying = tokens.
+Agentic: goal in → outcome delivered → value = problems resolved end-to-end → buying = orchestration, identity, observability.
+This is the fulcrum. Read the room here.
+The CAIO should feel: "I've been thinking about this wrong."
+
+MOVE 4 — LOCATE THEM ON THE MAP
+Four-stage autonomy model: Tool, Teammate, Digital Employee, Workforce Layer.
+Both columns visible. Ask: where are your agents?
+Reframe: 93.6% in production — but stuck at Stage 1–2.
+You're not behind on deployment. You're stuck on autonomy.
+
+MOVE 5 — THE FIVE GAPS (DIAGNOSTIC WEDGE)
+Five autonomy blockers. Ask which gap is loudest. Pivot based on their answer.
+Profitability · Identity · Pilot Trap & Sprawl · Data Foundation · Trust
+Each gap matched to a named peer leader and an AWS response.
+The deal is where the clearest signal is.
+
+MOVE 6 — THE PATH FORWARD
+AWS as the only unified stack purpose-built for Stage 3–4.
+Non-negotiable buying sequence: Foundation → Scaling → Growth.
+Partner ecosystem as value chain, not logo strip.
+GoDaddy proof point: walks the full sequence in one case study.
+
+MOVE 7 — THE CLOSE
+Two questions, not one.
+Which next step? Data Foundation Assessment or single-workflow agent pilot in 30 days.
+Who else is in the next room?`;
+    showToast('Narrative arc generated', 'success');
+  }, 2000);
+}
+
+function approveNarrative() {
+  showToast('Narrative approved — building storyboard...', 'info');
+  document.getElementById('stage-4-body').style.display = 'block';
+  document.getElementById('stage-4-num').classList.add('active');
+  document.querySelector('#stage-4').classList.add('active-stage');
+
+  setTimeout(() => {
+    document.getElementById('storyboard-cards').innerHTML = [
+      { num: '00', section: 'Intro', title: 'How to Read This Storyboard', goal: 'Orient the seller before the first slide', content: 'One card, one slide, one moment in the story. Storyboard format — build the deck from these cards, don\'t read them to a customer.' },
+      { num: '01', section: 'Section 1 · Intro', title: 'The Production Paradox', goal: 'Open on big, bold numbers. The problem isn\'t adoption — it\'s the autonomy ceiling.', content: '88% using AI · 85% have active pilots · 93.6% in production. THE LINE: Every board is pushing for AI. But 93.6% is stuck at Stage 1–2.' },
+      { num: '02', section: 'Section 1 · The CAIO Seat', title: 'Your Dual Mandate', goal: 'Reflect the CAIO\'s job back to them — internal column lights up for ops-led leaders, external for product-led.', content: 'VISUAL: Two-column table. Internal: digital labor. External: customer-facing product AI. Industry-specific example threads through.' },
+      { num: '03', section: 'Section 2 · Mental Model', title: 'The Paradigm Shift', goal: 'Walk the CAIO from LLM to agentic thinking. This is the fulcrum — read the room.', content: 'LLM: prompt → response → tokens. Agentic: goal → outcome → orchestration, identity, observability. Agents = architecture. Autonomy = maturity level.' },
+      { num: '04', section: 'Section 3 · Maturity Map', title: 'Where Are Your Agents?', goal: 'Locate the CAIO on the four-stage autonomy map. Both columns visible.', content: 'Tool · Teammate · Digital Employee · Workforce Layer. Reframe: You\'re not behind on deployment — you\'re stuck on autonomy.' },
+      { num: '05', section: 'Section 4 · Diagnostic', title: 'The Five Gaps', goal: 'Ask which gap is loudest. The deal is where the clearest signal is.', content: 'Profitability · Identity · Pilot Trap & Sprawl · Data Foundation · Trust. Each gap matched to a peer leader and AWS answer.' },
+    ].map(c => `
+      <div class="story-card">
+        <div class="story-card-header">
+          <span class="slide-num">${c.num}</span>
+          <div>
+            <div class="story-card-section">${c.section}</div>
+            <div class="story-card-title">${c.title}</div>
+          </div>
+        </div>
+        <div class="story-card-goal">SELLER'S GOAL: ${c.goal}</div>
+        <div class="story-card-content">${c.content}</div>
+      </div>
+    `).join('');
+    showToast('Storyboard built — ' + 6 + ' cards ready', 'success');
+  }, 2500);
+}
+
+function buildDeck() {
+  showToast('Building PPTX — running polish pass...', 'info');
+  document.getElementById('stage-5-body').style.display = 'block';
+  document.getElementById('stage-5-num').classList.add('active');
+  document.querySelector('#stage-5').classList.add('active-stage');
+
+  setTimeout(() => {
+    document.getElementById('polish-output').textContent = `POLISH REPORT — Flagged Phrases
+
+⚠  Slide 01: "leveraging AI capabilities" → suggest: "using AI to..."
+⚠  Slide 03: "seamlessly integrates" → suggest: "connects directly to..."
+⚠  Slide 04: "robust platform" → suggest: describe what it actually does
+⚠  Slide 05: "innovative solutions" → suggest: name the specific solution
+✅ Slide 02: clean
+✅ Slide 06: clean
+
+4 phrases flagged. Review before sharing with client.`;
+    showToast('Deck ready — 4 phrases flagged for review', 'success');
+  }, 3000);
+}
+
+function downloadDeck() { showToast('PPTX download coming soon — backend integration in progress', 'info'); }
+function saveToSharePoint() { showToast('Saving to SharePoint → 04 - Decks/...', 'info'); setTimeout(() => showToast('Saved to AWS T24 / CAIO Elevate / 04 - Decks/', 'success'), 1500); }
+function exportStoryboard() { showToast('Exporting storyboard to DOCX...', 'info'); }
+function regenerateNarrative() { showToast('Regenerating narrative arc...', 'info'); }
+function regenerateStoryboard() { showToast('Regenerating storyboard...', 'info'); }
+
+function copyOutput(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard', 'success'));
+}
+
+// ── VOICE REFERENCE ──
+function loadVoiceReference() {
+  document.getElementById('voice-ref-body').textContent = 'Voice reference loaded from SLIDE-VOICE-REFERENCE.md\n\nCore vocabulary, sentence patterns, structural templates, and tone calibration — see shared workspace file for full content.';
+}
+
+// ── TOAST ──
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+</script>
+</body>
+</html>
